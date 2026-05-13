@@ -1,0 +1,1 @@
+export default function ConsentPage(){return <div className='card'><h2 className='text-xl font-semibold'>Consent Management</h2><p>Caregivers/providers require active consent to view patient data.</p></div>}
