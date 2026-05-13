@@ -1,0 +1,40 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+
+enum Role { PATIENT CAREGIVER PROVIDER ADMIN }
+
+enum AuditAction { LOGIN GLUCOSE_UPLOAD VIEW_PATIENT_DATA CREATE_NOTE CREATE_CARE_TASK EXPORT_SUMMARY }
+
+model User {
+  id String @id @default(cuid())
+  name String?
+  email String @unique
+  passwordHash String?
+  role Role
+  createdAt DateTime @default(now())
+  patientProfile PatientProfile?
+  memberships CareTeamMembership[]
+  notes Note[]
+  tasks CareTask[] @relation("taskCreator")
+  auditLogs AuditLog[]
+}
+model PatientProfile {
+  id String @id @default(cuid())
+  userId String @unique
+  dob DateTime?
+  timezone String?
+  user User @relation(fields:[userId],references:[id])
+  glucoseReadings GlucoseReading[]
+  insights PatternInsight[]
+  tasks CareTask[]
+  summaries VisitSummary[]
+}
+model CareTeamMembership { id String @id @default(cuid()) patientId String caregiverId String? providerId String? patient PatientProfile @relation(fields:[patientId],references:[id]) }
+model ConsentRecord { id String @id @default(cuid()) patientId String grantedToUserId String active Boolean @default(true) createdAt DateTime @default(now()) }
+model GlucoseReading { id String @id @default(cuid()) patientId String timestamp DateTime glucose Int mealTag String? patient PatientProfile @relation(fields:[patientId],references:[id]) }
+model PatternInsight { id String @id @default(cuid()) patientId String type String message String createdAt DateTime @default(now()) patient PatientProfile @relation(fields:[patientId],references:[id]) }
+model AlertRule { id String @id @default(cuid()) patientId String name String enabled Boolean @default(true) }
+model CareTask { id String @id @default(cuid()) patientId String title String status String @default("OPEN") createdById String patient PatientProfile @relation(fields:[patientId],references:[id]) createdBy User @relation("taskCreator",fields:[createdById],references:[id]) }
+model Note { id String @id @default(cuid()) patientId String authorId String body String createdAt DateTime @default(now()) author User @relation(fields:[authorId],references:[id]) }
+model VisitSummary { id String @id @default(cuid()) patientId String content String createdAt DateTime @default(now()) patient PatientProfile @relation(fields:[patientId],references:[id]) }
+model AuditLog { id String @id @default(cuid()) userId String action AuditAction patientId String? metadata String? createdAt DateTime @default(now()) user User @relation(fields:[userId],references:[id]) }

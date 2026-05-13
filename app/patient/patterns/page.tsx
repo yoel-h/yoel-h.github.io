@@ -1,0 +1,1 @@
+export default function PatternsPage(){return <div className='card'><h2 className='text-xl font-semibold'>Pattern Insights</h2><p>Pattern detected cards will appear here after uploads. No dosing recommendations are provided.</p></div>}
